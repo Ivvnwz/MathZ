@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Square, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { requestSpeech } from '../ai/client';
+import { useSpeechPlayer } from '../hooks/useSpeechPlayer';
 
 type RecognitionEventLike = {
   results: { length: number; [index: number]: { 0: { transcript: string } } };
@@ -37,66 +37,21 @@ type Props = {
 
 export default function VoiceControls({ text, lang, onTranscript, compact = false }: Props) {
   const { t } = useTranslation();
-  const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<'tts' | 'stt' | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<RecognitionLike | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
+  const { speaking, error: speechError, play, stop, clearError } = useSpeechPlayer();
 
-  const stopReading = useCallback(() => {
-    abortRef.current?.abort();
-    audioRef.current?.pause();
-    audioRef.current = null;
-    if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
-      objectUrlRef.current = null;
-    }
-    setSpeaking(false);
-  }, []);
-
-  const toggleReading = useCallback(async () => {
+  const toggleReading = useCallback(() => {
     if (speaking) {
-      stopReading();
+      stop();
       return;
     }
 
     if (!text.trim()) return;
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setError(null);
-    setSpeaking(true);
-
-    try {
-      const blob = await requestSpeech(text, lang, controller.signal);
-      if (controller.signal.aborted) return;
-
-      const url = URL.createObjectURL(blob);
-      objectUrlRef.current = url;
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      audio.onended = () => {
-        setSpeaking(false);
-        audioRef.current = null;
-        URL.revokeObjectURL(url);
-        if (objectUrlRef.current === url) objectUrlRef.current = null;
-      };
-      audio.onerror = () => {
-        setSpeaking(false);
-        setError('tts');
-        URL.revokeObjectURL(url);
-        if (objectUrlRef.current === url) objectUrlRef.current = null;
-      };
-      await audio.play();
-    } catch {
-      if (!controller.signal.aborted) {
-        setSpeaking(false);
-        setError('tts');
-      }
-    }
-  }, [lang, speaking, stopReading, text]);
+    clearError();
+    void play(text, lang);
+  }, [clearError, lang, play, speaking, stop, text]);
 
   const toggleListening = useCallback(() => {
     if (listening) {
@@ -135,11 +90,9 @@ export default function VoiceControls({ text, lang, onTranscript, compact = fals
     }
   }, [lang, listening, onTranscript]);
 
-  useEffect(() => () => {
-    abortRef.current?.abort();
-    recognitionRef.current?.stop();
-    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
-  }, []);
+  useEffect(() => () => recognitionRef.current?.stop(), []);
+
+  const activeError = error ?? (speechError ? 'tts' : null);
 
   return (
     <div className={`voice-controls${compact ? ' voice-controls--compact' : ''}`}>
@@ -167,9 +120,9 @@ export default function VoiceControls({ text, lang, onTranscript, compact = fals
           {!compact && <span>{listening ? t('action.stopListening') : t('action.listen')}</span>}
         </button>
       )}
-      {error && (
+      {activeError && (
         <span className="voice-error" role="status">
-          {t(error === 'stt' ? 'message.sttUnsupported' : 'message.ttsError')}
+          {t(activeError === 'stt' ? 'message.sttUnsupported' : 'message.ttsError')}
         </span>
       )}
     </div>

@@ -28,6 +28,8 @@
     "close": "Fechar",
     "readAloud": "Ler em voz alta",
     "stopReading": "Parar leitura",
+    "readPage": "Ler a página inteira",
+    "stopReadingPage": "Parar leitura da página",
     "listen": "Ditar",
     "stopListening": "Parar ditado",
     "send": "Enviar",

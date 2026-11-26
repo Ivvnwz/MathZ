@@ -28,6 +28,8 @@
     "close": "閉じる",
     "readAloud": "読み上げる",
     "stopReading": "読み上げを停止",
+    "readPage": "ページ全体を読み上げる",
+    "stopReadingPage": "ページの読み上げを停止",
     "listen": "音声入力",
     "stopListening": "音声入力を停止",
     "send": "送信",

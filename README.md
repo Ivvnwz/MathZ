@@ -13,10 +13,10 @@ MathZ Studio es un canvas visual para construir modelos matemáticos conectando 
 - Migración automática desde el antiguo `localStorage` y auto-guardado con debounce.
 - Guardado/carga manual, reinicio e importación/exportación de JSON.
 - Exportación del canvas como PNG y SVG.
-- **Interfaz adaptativa**: sidebar como drawer, teclado y chat como panel inferior en móvil, controles táctiles de 44 px y `ResizeObserver` para el visor 3D.
+- **Interfaz adaptativa**: se reorganiza según el tamaño de pantalla y el dispositivo (sidebar como drawer, teclado y chat como panel inferior en móvil, controles táctiles de 44 px y `ResizeObserver` para el visor 3D). No cambia la funcionalidad: cambia la forma de presentarla.
 - **Accesibilidad**: landmarks, skip-link, `aria-live`, foco atrapado en el chat, `prefers-reduced-motion`, contraste AA y navegación por teclado.
 - **Idiomas**: español, inglés, japonés, francés, alemán y portugués; `lang` del documento y formatos numéricos locales.
-- **Voz**: lectura con ElevenLabs (clave solo en servidor) y dictado con Web Speech API.
+- **Voz**: botón «Leer toda la página» con ElevenLabs (clave solo en servidor), lectura de respuestas del chat y dictado con Web Speech API.
 - **Chat de IA**: Groq responde preguntas sobre MathZ Studio y el diagrama abierto, con streaming y historial guardado.
 - Temas oscuro y claro con la misma estructura visual.
 
@@ -99,6 +99,8 @@ El selector de idioma está en **Ajustes**. Cambia `document.documentElement.lan
 
 La lectura en voz alta llama a `POST /api/tts`, que solicita audio a ElevenLabs con el modelo multilingüe. Sin clave, el botón muestra un error claro y el resto de la app sigue funcionando.
 
+El botón flotante **Leer toda la página** recorre el DOM con un `TreeWalker`, ignora lo oculto y lee el texto visible en orden (títulos, etiquetas, botones, estados y valores de controles). El texto se divide en fragmentos de 2400 caracteres para no superar el límite del proveedor y se reproducen en secuencia; el mismo botón detiene la lectura en cualquier momento. `useSpeechPlayer` centraliza la cola, el abortado y la limpieza de URLs de audio para el lector global y el chat.
+
 ## Chat de IA
 
 El chat envía al servidor el historial, el idioma y un resumen del diagrama actual (variables, ecuaciones, conexiones y gráficas). El servidor añade un prompt de sistema con la documentación de la app y envía la respuesta de Groq en streaming mediante SSE. El historial se guarda en IndexedDB por diagrama.
@@ -128,7 +130,9 @@ Endpoints:
 - `src/data/db.ts`: esquema Dexie y migración desde `localStorage`.
 - `src/i18n/`: recursos de los seis idiomas y configuración de i18next.
 - `src/components/ChatPanel.tsx`: interfaz del asistente e historial.
-- `src/components/VoiceControls.tsx`: lectura ElevenLabs y dictado del navegador.
+- `src/components/VoiceControls.tsx`: lectura ElevenLabs en el chat y dictado del navegador.
+- `src/components/PageReader.tsx` y `src/a11y/collectPageText.ts`: lectura de toda la página visible.
+- `src/hooks/useSpeechPlayer.ts`: reproducción por fragmentos, detención y limpieza de audio.
 - `src/ai/`: contexto de la página, cliente SSE y cliente TTS.
 - `server/index.mjs`: API de Groq/ElevenLabs y servidor estático de producción.
 - `src/App.css`: estilos, temas, layout responsive y accesibilidad visual.

@@ -54,6 +54,7 @@ import type {
   VariableNode,
 } from './types';
 import ChatPanel from './components/ChatPanel';
+import PageReader from './components/PageReader';
 
 const STORAGE_KEY = 'mathcanvas-diagram-v1';
 
@@ -977,6 +978,10 @@ export default function App() {
           />
         </section>
       )}
+
+      <div className="page-reader-dock">
+        <PageReader lang={language} />
+      </div>
 
       <button
         type="button"
