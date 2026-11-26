@@ -1,0 +1,134 @@
+{
+  "app": {
+    "title": "MathZ Studio",
+    "tagline": "変数・方程式・グラフをつなげてモデルを作りましょう。"
+  },
+  "nav": {
+    "tools": "ツール",
+    "diagram": "図式",
+    "export": "書き出し",
+    "settings": "設定",
+    "help": "クイックヘルプ",
+    "menu": "メニューを開く"
+  },
+  "action": {
+    "addVariable": "変数を追加",
+    "addEquation": "方程式を追加",
+    "addGraph": "グラフを追加",
+    "save": "保存",
+    "load": "読み込む",
+    "reset": "リセット",
+    "newDiagram": "新しい図式",
+    "renameDiagram": "名前を変更",
+    "deleteDiagram": "削除",
+    "exportConfig": "JSON 設定",
+    "exportPng": "PNG 画像",
+    "exportSvg": "SVG 画像",
+    "importJson": "JSON を読み込む",
+    "close": "閉じる",
+    "readAloud": "読み上げる",
+    "stopReading": "読み上げを停止",
+    "listen": "音声入力",
+    "stopListening": "音声入力を停止",
+    "send": "送信",
+    "clearChat": "会話を消去",
+    "openChat": "AI チャットを開く"
+  },
+  "label": {
+    "diagrams": "保存済みの図式",
+    "export": "書き出し",
+    "mode": "モード",
+    "viewer": "ビューア",
+    "theme": "テーマ",
+    "language": "言語",
+    "voice": "音声",
+    "name": "名前",
+    "value": "値",
+    "expression": "式",
+    "variableName": "変数名",
+    "quickHelp": "クイックヘルプ",
+    "defaultDiagram": "マイ図式",
+    "newDiagramName": "図式 {{count}}"
+  },
+  "node": {
+    "variable": "動的変数",
+    "equation": "評価された関数",
+    "graph": "2D グラフビューア",
+    "connectVariable": "変数を接続してください",
+    "connectEquation": "方程式を接続してください",
+    "surface3d": "3D 曲面",
+    "function3d": "3D 関数",
+    "variables": "変数",
+    "chartTitle": "2D グラフビューア"
+  },
+  "keyboard": {
+    "title": "数式キーボード",
+    "delete": "削除",
+    "clear": "クリア",
+    "numbers": "数字",
+    "functions": "関数",
+    "variables": "変数",
+    "symbols": "記号"
+  },
+  "status": {
+    "saved": "保存済み",
+    "saving": "保存中…",
+    "offline": "未保存（オフライン）",
+    "listening": "聞き取り中…",
+    "reading": "読み上げ中…",
+    "thinking": "考え中…",
+    "apiReady": "AI サービスを利用できます",
+    "apiMissing": "サーバーで API キーを設定してください"
+  },
+  "help": {
+    "text": "変数 → 方程式 → グラフ の順に接続します。Delete または Backspace でノードと線を削除できます。"
+  },
+  "message": {
+    "duplicateVariable": "変数「{{symbol}}」はすでに使用されています。",
+    "loadError": "設定ファイルを読み込めませんでした。",
+    "exportError": "画像を書き出せませんでした。キャンバスを表示して再度お試しください。",
+    "renamePrompt": "図式の新しい名前：",
+    "deleteConfirm": "この図式と会話を削除しますか？",
+    "noApiKey": "AI チャットが設定されていません。サーバーに GROQ_API_KEY を追加してください。",
+    "voiceUnsupported": "このブラウザでは読み上げを利用できません。",
+    "sttUnsupported": "このブラウザでは音声入力を利用できません。",
+    "chatError": "アシスタントに接続できませんでした。",
+    "ttsError": "音声を生成できませんでした。ElevenLabs のキーを確認してください。"
+  },
+  "chat": {
+    "title": "MathZ アシスタント",
+    "subtitle": "アプリや図式について質問してください",
+    "placeholder": "質問を入力…",
+    "you": "あなた",
+    "assistant": "アシスタント",
+    "empty": "次の質問を試してください：",
+    "context": "図式のコンテキスト",
+    "disclaimer": "アシスタントは MathZ Studio についてのみ回答します。",
+    "suggestion1": "変数とグラフはどうやって接続しますか？",
+    "suggestion2": "グラフに値が表示されないのはなぜですか？",
+    "suggestion3": "3D モードは何をしますか？"
+  },
+  "theme": {
+    "dark": "ダーク",
+    "light": "ライト"
+  },
+  "viewer": {
+    "2d": "2D",
+    "3d": "3D"
+  },
+  "a11y": {
+    "skip": "キャンバスへ移動",
+    "sidebar": "ツールパネル",
+    "chat": "AI チャット",
+    "canvas": "モデリングキャンバス",
+    "language": "言語を選択",
+    "voice": "読み上げる",
+    "send": "メッセージを送信",
+    "closeChat": "チャットを閉じる",
+    "openMenu": "ツールメニューを開く",
+    "closeMenu": "ツールメニューを閉じる",
+    "nodeVariable": "変数ノード {{symbol}}、値 {{value}}",
+    "nodeEquation": "方程式ノード {{number}}：{{expression}}",
+    "nodeGraph": "グラフノード {{number}}"
+  }
+}

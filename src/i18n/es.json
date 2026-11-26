@@ -1,0 +1,134 @@
+{
+  "app": {
+    "title": "MathZ Studio",
+    "tagline": "Construye modelos conectando variables, ecuaciones y gráficas."
+  },
+  "nav": {
+    "tools": "Herramientas",
+    "diagram": "Diagrama",
+    "export": "Exportar",
+    "settings": "Ajustes",
+    "help": "Ayuda rápida",
+    "menu": "Abrir menú"
+  },
+  "action": {
+    "addVariable": "Añadir Variable",
+    "addEquation": "Añadir Ecuación",
+    "addGraph": "Añadir Gráfica",
+    "save": "Guardar",
+    "load": "Cargar",
+    "reset": "Reiniciar",
+    "newDiagram": "Nuevo diagrama",
+    "renameDiagram": "Renombrar",
+    "deleteDiagram": "Eliminar",
+    "exportConfig": "Configuración JSON",
+    "exportPng": "Imagen PNG",
+    "exportSvg": "Imagen SVG",
+    "importJson": "Importar JSON",
+    "close": "Cerrar",
+    "readAloud": "Leer en voz alta",
+    "stopReading": "Detener lectura",
+    "listen": "Dictar",
+    "stopListening": "Dejar de dictar",
+    "send": "Enviar",
+    "clearChat": "Borrar conversación",
+    "openChat": "Abrir chat de IA"
+  },
+  "label": {
+    "diagrams": "Diagramas guardados",
+    "export": "Exportar",
+    "mode": "Modo",
+    "viewer": "Visor",
+    "theme": "Tema",
+    "language": "Idioma",
+    "voice": "Voz",
+    "name": "Nombre",
+    "value": "Valor",
+    "expression": "Expresión",
+    "variableName": "Nombre de variable",
+    "quickHelp": "Ayuda rápida",
+    "defaultDiagram": "Mi diagrama",
+    "newDiagramName": "Diagrama {{count}}"
+  },
+  "node": {
+    "variable": "Variable Dinámica",
+    "equation": "Función Evaluada",
+    "graph": "Visor Gráfico 2D",
+    "connectVariable": "Conecta una Variable",
+    "connectEquation": "Conecta una Ecuación",
+    "surface3d": "SUPERFICIE 3D",
+    "function3d": "FUNCIÓN 3D",
+    "variables": "VARIABLES",
+    "chartTitle": "Visor Gráfico 2D"
+  },
+  "keyboard": {
+    "title": "Teclado matemático",
+    "delete": "Borrar",
+    "clear": "Limpiar",
+    "numbers": "Números",
+    "functions": "Funciones",
+    "variables": "Variables",
+    "symbols": "Símbolos"
+  },
+  "status": {
+    "saved": "Guardado",
+    "saving": "Guardando…",
+    "offline": "Sin guardar (sin conexión)",
+    "listening": "Escuchando…",
+    "reading": "Leyendo…",
+    "thinking": "Pensando…",
+    "apiReady": "Servicios de IA listos",
+    "apiMissing": "Configura las claves API en el servidor"
+  },
+  "help": {
+    "text": "Conecta Variable → Ecuación → Gráfica. Usa Delete o Backspace para eliminar nodos y cables."
+  },
+  "message": {
+    "duplicateVariable": "La variable \"{{symbol}}\" ya está en uso.",
+    "loadError": "No se pudo cargar el archivo de configuración.",
+    "exportError": "No se pudo exportar la imagen. Intenta de nuevo con el canvas visible.",
+    "renamePrompt": "Nuevo nombre del diagrama:",
+    "deleteConfirm": "¿Eliminar este diagrama y su conversación?",
+    "noApiKey": "El chat de IA no está configurado. Añade GROQ_API_KEY en el servidor.",
+    "voiceUnsupported": "La lectura en voz alta no está disponible en este navegador.",
+    "sttUnsupported": "El dictado no está disponible en este navegador.",
+    "chatError": "No se pudo contactar con el asistente.",
+    "ttsError": "No se pudo generar la voz. Revisa la clave de ElevenLabs."
+  },
+  "chat": {
+    "title": "Asistente MathZ",
+    "subtitle": "Pregúntame sobre la app o tu diagrama",
+    "placeholder": "Escribe tu pregunta…",
+    "you": "Tú",
+    "assistant": "Asistente",
+    "empty": "Prueba una de estas preguntas:",
+    "context": "Contexto del diagrama",
+    "disclaimer": "El asistente responde solo sobre MathZ Studio.",
+    "suggestion1": "¿Cómo conecto una variable con una gráfica?",
+    "suggestion2": "¿Por qué mi gráfica no muestra valores?",
+    "suggestion3": "¿Qué hace el modo 3D?"
+  },
+  "theme": {
+    "dark": "Oscuro",
+    "light": "Claro"
+  },
+  "viewer": {
+    "2d": "2D",
+    "3d": "3D"
+  },
+  "a11y": {
+    "skip": "Saltar al lienzo",
+    "sidebar": "Panel de herramientas",
+    "chat": "Chat de IA",
+    "canvas": "Lienzo de modelado",
+    "language": "Seleccionar idioma",
+    "voice": "Leer en voz alta",
+    "send": "Enviar mensaje",
+    "closeChat": "Cerrar chat",
+    "openMenu": "Abrir menú de herramientas",
+    "closeMenu": "Cerrar menú de herramientas",
+    "nodeVariable": "Nodo variable {{symbol}}, valor {{value}}",
+    "nodeEquation": "Nodo ecuación {{number}}: {{expression}}",
+    "nodeGraph": "Nodo gráfica {{number}}"
+  }
+}

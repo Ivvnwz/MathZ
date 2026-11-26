@@ -1,80 +1,140 @@
 # MathZ Studio
 
-MathZ Studio es un canvas visual para construir modelos matemáticos conectando variables, ecuaciones y visualizaciones. Está pensado para experimentar de forma rápida con funciones, parámetros y superficies 2D/3D sin perder el contexto del diagrama.
+MathZ Studio es un canvas visual para construir modelos matemáticos conectando variables, ecuaciones y visualizaciones 2D/3D. Ahora incluye persistencia en IndexedDB, interfaz adaptativa y accesible, lectura en voz alta, multilingual e un asistente de IA que conoce la página y tu diagrama.
 
 ## Características
 
-- Canvas visual basado en nodos y conexiones.
-- Variables independientes con nombre personalizado, valor numérico y slider.
-- Validación para evitar variables duplicadas.
-- Flujo controlado: Variable -> Ecuación -> Gráfica.
-- Ecuaciones editables con funciones algebraicas, trigonométricas y logarítmicas.
-- Teclado matemático por categorías: números, funciones, variables y símbolos.
-- Gráficas 2D con actualización reactiva.
-- Superficies 3D animadas con Three.js.
-- Controles de variables para superficies 3D.
-- Persistencia local mediante `localStorage`.
-- Guardado, carga, reinicio e importación de diagramas JSON.
+- Canvas visual basado en nodos y conexiones (`Variable → Ecuación → Gráfica`).
+- Variables independientes con nombre, valor numérico y slider; validación de duplicados.
+- Ecuaciones editables compatibles con Math.js y teclado matemático por categorías.
+- Gráficas 2D reactivas con Recharts (incluye capa de accesibilidad).
+- Superficies 3D animadas con Three.js y controles de variables.
+- **Persistencia local en IndexedDB (Dexie)**: varios diagramas, conversaciones y preferencias.
+- Migración automática desde el antiguo `localStorage` y auto-guardado con debounce.
+- Guardado/carga manual, reinicio e importación/exportación de JSON.
 - Exportación del canvas como PNG y SVG.
-- Minimapa, selección visual de nodos y eliminación con `Delete` o `Backspace`.
+- **Interfaz adaptativa**: sidebar como drawer, teclado y chat como panel inferior en móvil, controles táctiles de 44 px y `ResizeObserver` para el visor 3D.
+- **Accesibilidad**: landmarks, skip-link, `aria-live`, foco atrapado en el chat, `prefers-reduced-motion`, contraste AA y navegación por teclado.
+- **Idiomas**: español, inglés, japonés, francés, alemán y portugués; `lang` del documento y formatos numéricos locales.
+- **Voz**: lectura con ElevenLabs (clave solo en servidor) y dictado con Web Speech API.
+- **Chat de IA**: Groq responde preguntas sobre MathZ Studio y el diagrama abierto, con streaming y historial guardado.
 - Temas oscuro y claro con la misma estructura visual.
 
 ## Requisitos
 
-- Node.js 20 o superior.
+- Node.js 20 o superior (probado con Node 24).
 - npm 10 o superior.
-- Un navegador moderno con soporte para WebGL si se usará el modo 3D.
+- Navegador moderno con WebGL para el modo 3D.
+- Claves API opcionales: Groq para el chat y ElevenLabs para la voz.
 
 ## Instalación
 
 1. Clona o descarga el repositorio.
-2. Abre una terminal en la carpeta del proyecto.
-3. Instala las dependencias con `npm install`.
-4. Inicia el entorno de desarrollo con `npm run dev`.
-5. Abre la dirección local que muestre Vite.
+2. Instala dependencias:
 
-## Comandos disponibles
+   ```bash
+   npm install
+   ```
 
-- `npm run dev`: inicia el servidor de desarrollo con recarga rápida.
-- `npm run build`: genera la versión optimizada para producción.
-- `npm run preview`: sirve localmente la compilación de producción.
-- `npm run lint`: revisa el código con ESLint.
+3. Copia la configuración de ejemplo y rellena las claves que quieras usar:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Variable | Uso |
+   | --- | --- |
+   | `PORT` | Puerto del servidor (por defecto `8787`). |
+   | `GROQ_API_KEY` | Habilita el chat de IA. |
+   | `GROQ_MODEL` | Modelo de Groq (por defecto `llama-3.3-70b-versatile`). |
+   | `ELEVENLABS_API_KEY` | Habilita la lectura en voz alta. |
+   | `ELEVENLABS_VOICE_ID` | Voz principal. Se usa el modelo multilingüe `eleven_multilingual_v2`. |
+   | `ELEVENLABS_VOICE_ID_JA`, `_ES`, `_EN`, ... | Voz opcional por idioma. |
+
+   > Las claves **nunca** se envían al navegador: no usan el prefijo `VITE_` y solo las lee `server/index.mjs`.
+
+## Comandos
+
+| Comando | Descripción |
+| --- | --- |
+| `npm run dev` | Inicia el servidor de API y Vite a la vez (proxy `/api` → `:8787`). |
+| `npm run dev:web` | Solo Vite. |
+| `npm run dev:api` | Solo el servidor de API. |
+| `npm run build` | Compila TypeScript y genera `dist/`. |
+| `npm start` | Sirve `dist/` y la API en el mismo puerto (producción). |
+| `npm run preview` | Vista previa de Vite. |
+| `npm run lint` | ESLint. |
+
+Flujo de producción:
+
+```bash
+npm run build
+npm start
+```
+
+Abre `http://localhost:8787`.
 
 ## Flujo de trabajo
 
-1. Añade una Variable desde el panel lateral.
-2. Define su nombre y ajusta su valor con el slider.
-3. Añade una Ecuación y escribe la expresión deseada.
-4. Conecta la Variable con la Ecuación.
-5. Añade una Gráfica y conecta la Ecuación con ella.
-6. Usa el selector global de visor para alternar entre el diagrama 2D y la superficie 3D.
-7. Ajusta los sliders de las variables para observar los cambios en tiempo real.
+1. Añade una Variable desde el panel lateral y ajusta su valor.
+2. Añade una Ecuación y escribe una expresión; conecta la Variable a la Ecuación.
+3. Añade una Gráfica y conecta la Ecuación a ella.
+4. Alterna entre el diagrama 2D y la superficie 3D desde Ajustes.
+5. Usa el botón flotante para abrir el chat y preguntar, por ejemplo, *¿por qué mi gráfica está plana?*
+6. Activa el dictado en el chat o la lectura en voz alta de la respuesta.
 
-## Expresiones y teclado
+## Persistencia
 
-El editor admite símbolos personalizados y funciones matemáticas compatibles con Math.js. El teclado inferior se organiza en cuatro grupos: `123` para números y operadores básicos, `f(x)` para funciones, `ABC` para variables conectadas y `#&¬` para símbolos matemáticos.
+La base de datos local usa IndexedDB con tres tablas:
 
-La expresión se comparte entre la ecuación, la gráfica 2D y la superficie 3D. Si se borra la expresión en el nodo de ecuación, las visualizaciones reciben inmediatamente el estado vacío y dejan de mostrar un resultado calculado.
+- `diagrams`: `id`, `name`, `nodes`, `edges`, `createdAt`, `updatedAt`.
+- `messages`: historial del chat por diagrama.
+- `preferences`: tema e idioma.
 
-## Persistencia y archivos
+Al arrancar por primera vez, el antiguo `mathcanvas-diagram-v1` de `localStorage` se importa una sola vez. Los cambios se guardan automáticamente 600 ms después de la última edición; el indicador del sidebar muestra `Guardando… / Guardado / Sin guardar`. El botón Guardar fuerza el mismo proceso, y Cargar recupera el último diagrama legacy si aún existe.
 
-El diagrama se conserva automáticamente en el navegador. Guardar y cargar trabajan sobre esa copia local; exportar configuración genera un archivo JSON que puede importarse después en otra sesión.
+## Voz e idiomas
 
-Las exportaciones PNG y SVG representan el canvas visible. Para obtener una captura completa, mantén el canvas visible y espera a que los nodos hayan terminado de renderizarse.
+El selector de idioma está en **Ajustes**. Cambia `document.documentElement.lang`, las etiquetas de la interfaz y el formato de números (`Intl.NumberFormat`). El dictado usa `SpeechRecognition` del navegador (Chrome/Edge recomendados); si no está disponible, se muestra un aviso y se puede seguir escribiendo.
 
-## Modo 3D
+La lectura en voz alta llama a `POST /api/tts`, que solicita audio a ElevenLabs con el modelo multilingüe. Sin clave, el botón muestra un error claro y el resto de la app sigue funcionando.
 
-El visor 3D utiliza Three.js para representar una superficie matemática sobre los ejes x e y. La superficie se colorea según la altura, tiene una cuadrícula de referencia y se actualiza cuando cambian las variables conectadas.
+## Chat de IA
 
-El modo 3D requiere aceleración WebGL habilitada. En dispositivos con recursos limitados se recomienda reducir el número de visualizaciones abiertas y cerrar el teclado matemático cuando no se esté editando.
+El chat envía al servidor el historial, el idioma y un resumen del diagrama actual (variables, ecuaciones, conexiones y gráficas). El servidor añade un prompt de sistema con la documentación de la app y envía la respuesta de Groq en streaming mediante SSE. El historial se guarda en IndexedDB por diagrama.
+
+Endpoints:
+
+| Endpoint | Método | Descripción |
+| --- | --- | --- |
+| `/api/health` | GET | Indica si `GROQ_API_KEY` y `ELEVENLABS_API_KEY` están configuradas (solo booleanos). |
+| `/api/chat` | POST | Stream SSE de la respuesta de Groq. |
+| `/api/tts` | POST | Devuelve `audio/mpeg` desde ElevenLabs. |
+
+## Accesibilidad
+
+- `skip-link` al lienzo y landmarks semánticos.
+- Botones de icono con `aria-label`, estados con `aria-pressed`/`aria-expanded`.
+- Valor de la ecuación, guardado y respuesta del chat anunciados con `aria-live`.
+- Diálogo del chat con `role="dialog"`, `aria-modal`, cierre con `Escape` y focus trap.
+- Nodos de ReactFlow con `ariaLabel` y gráficas con `accessibilityLayer`.
+- Respeta `prefers-reduced-motion` (detiene la rotación 3D y las animaciones).
+- Objetivos táctiles mínimos de 44 px y safe-area en móvil.
 
 ## Estructura principal
 
-- `src/App.tsx`: lógica del canvas, nodos, conexiones, expresiones, persistencia y visor 3D.
-- `src/App.css`: estilos de la interfaz, temas, nodos, teclado y minimapa.
-- `src/index.css`: estilos base del documento y del contenedor raíz.
-- `public/`: recursos públicos de la aplicación.
+- `src/App.tsx`: orquestación del canvas, nodos, conexiones y preferencias.
+- `src/types.ts`: tipos compartidos de nodos, diagramas, mensajes y preferencias.
+- `src/data/db.ts`: esquema Dexie y migración desde `localStorage`.
+- `src/i18n/`: recursos de los seis idiomas y configuración de i18next.
+- `src/components/ChatPanel.tsx`: interfaz del asistente e historial.
+- `src/components/VoiceControls.tsx`: lectura ElevenLabs y dictado del navegador.
+- `src/ai/`: contexto de la página, cliente SSE y cliente TTS.
+- `server/index.mjs`: API de Groq/ElevenLabs y servidor estático de producción.
+- `src/App.css`: estilos, temas, layout responsive y accesibilidad visual.
 
-## Estado del proyecto
+## Notas
 
-MathZ Studio es una prueba de concepto en evolución. La arquitectura actual está preparada para ampliar los nodos con simulaciones temporales, superficies más complejas y nuevos tipos de visualización.
+- El modo 3D requiere WebGL. En dispositivos limitados se reduce la resolución de la superficie automáticamente.
+- Las exportaciones PNG/SVG representan el canvas visible.
+- Si no configures claves API, la app funciona igual: solo se desactivan el chat y la voz, con mensajes explicativos.

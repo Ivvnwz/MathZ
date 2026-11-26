@@ -1,0 +1,134 @@
+{
+  "app": {
+    "title": "MathZ Studio",
+    "tagline": "Erstelle Modelle, indem du Variablen, Gleichungen und Diagramme verbindest."
+  },
+  "nav": {
+    "tools": "Werkzeuge",
+    "diagram": "Diagramm",
+    "export": "Exportieren",
+    "settings": "Einstellungen",
+    "help": "Schnellhilfe",
+    "menu": "Menü öffnen"
+  },
+  "action": {
+    "addVariable": "Variable hinzufügen",
+    "addEquation": "Gleichung hinzufügen",
+    "addGraph": "Diagramm hinzufügen",
+    "save": "Speichern",
+    "load": "Laden",
+    "reset": "Zurücksetzen",
+    "newDiagram": "Neues Diagramm",
+    "renameDiagram": "Umbenennen",
+    "deleteDiagram": "Löschen",
+    "exportConfig": "JSON-Konfiguration",
+    "exportPng": "PNG-Bild",
+    "exportSvg": "SVG-Bild",
+    "importJson": "JSON importieren",
+    "close": "Schließen",
+    "readAloud": "Vorlesen",
+    "stopReading": "Vorlesen stoppen",
+    "listen": "Diktieren",
+    "stopListening": "Diktat stoppen",
+    "send": "Senden",
+    "clearChat": "Unterhaltung löschen",
+    "openChat": "KI-Chat öffnen"
+  },
+  "label": {
+    "diagrams": "Gespeicherte Diagramme",
+    "export": "Exportieren",
+    "mode": "Modus",
+    "viewer": "Ansicht",
+    "theme": "Design",
+    "language": "Sprache",
+    "voice": "Stimme",
+    "name": "Name",
+    "value": "Wert",
+    "expression": "Ausdruck",
+    "variableName": "Variablenname",
+    "quickHelp": "Schnellhilfe",
+    "defaultDiagram": "Mein Diagramm",
+    "newDiagramName": "Diagramm {{count}}"
+  },
+  "node": {
+    "variable": "Dynamische Variable",
+    "equation": "Ausgewertete Funktion",
+    "graph": "2D-Diagrammansicht",
+    "connectVariable": "Variable verbinden",
+    "connectEquation": "Gleichung verbinden",
+    "surface3d": "3D-OBERFLÄCHE",
+    "function3d": "3D-FUNKTION",
+    "variables": "VARIABLEN",
+    "chartTitle": "2D-Diagrammansicht"
+  },
+  "keyboard": {
+    "title": "Mathe-Tastatur",
+    "delete": "Löschen",
+    "clear": "Leeren",
+    "numbers": "Zahlen",
+    "functions": "Funktionen",
+    "variables": "Variablen",
+    "symbols": "Symbole"
+  },
+  "status": {
+    "saved": "Gespeichert",
+    "saving": "Wird gespeichert…",
+    "offline": "Nicht gespeichert (offline)",
+    "listening": "Höre zu…",
+    "reading": "Lesen…",
+    "thinking": "Denke nach…",
+    "apiReady": "KI-Dienste bereit",
+    "apiMissing": "API-Schlüssel auf dem Server konfigurieren"
+  },
+  "help": {
+    "text": "Verbinde Variable → Gleichung → Diagramm. Mit Entf oder Rücktaste entfernst du Knoten und Verbindungen."
+  },
+  "message": {
+    "duplicateVariable": "Die Variable „{{symbol}}“ wird bereits verwendet.",
+    "loadError": "Die Konfigurationsdatei konnte nicht geladen werden.",
+    "exportError": "Das Bild konnte nicht exportiert werden. Versuche es bei sichtbarer Zeichenfläche erneut.",
+    "renamePrompt": "Neuer Diagrammname:",
+    "deleteConfirm": "Dieses Diagramm und seine Unterhaltung löschen?",
+    "noApiKey": "KI-Chat ist nicht konfiguriert. Füge GROQ_API_KEY auf dem Server hinzu.",
+    "voiceUnsupported": "Vorlesen ist in diesem Browser nicht verfügbar.",
+    "sttUnsupported": "Diktieren ist in diesem Browser nicht verfügbar.",
+    "chatError": "Der Assistent konnte nicht erreicht werden.",
+    "ttsError": "Stimme konnte nicht erzeugt werden. Prüfe den ElevenLabs-Schlüssel."
+  },
+  "chat": {
+    "title": "MathZ-Assistent",
+    "subtitle": "Frage mich zur App oder zu deinem Diagramm",
+    "placeholder": "Schreibe deine Frage…",
+    "you": "Du",
+    "assistant": "Assistent",
+    "empty": "Probiere diese Fragen:",
+    "context": "Diagrammkontext",
+    "disclaimer": "Der Assistent antwortet nur zu MathZ Studio.",
+    "suggestion1": "Wie verbinde ich eine Variable mit einem Diagramm?",
+    "suggestion2": "Warum zeigt mein Diagramm keine Werte?",
+    "suggestion3": "Was macht der 3D-Modus?"
+  },
+  "theme": {
+    "dark": "Dunkel",
+    "light": "Hell"
+  },
+  "viewer": {
+    "2d": "2D",
+    "3d": "3D"
+  },
+  "a11y": {
+    "skip": "Zur Zeichenfläche springen",
+    "sidebar": "Werkzeugleiste",
+    "chat": "KI-Chat",
+    "canvas": "Modellierungsfläche",
+    "language": "Sprache auswählen",
+    "voice": "Vorlesen",
+    "send": "Nachricht senden",
+    "closeChat": "Chat schließen",
+    "openMenu": "Werkzeugmenü öffnen",
+    "closeMenu": "Werkzeugmenü schließen",
+    "nodeVariable": "Variablenknoten {{symbol}}, Wert {{value}}",
+    "nodeEquation": "Gleichungsknoten {{number}}: {{expression}}",
+    "nodeGraph": "Diagrammknoten {{number}}"
+  }
+}

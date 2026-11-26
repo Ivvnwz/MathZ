@@ -11,168 +11,49 @@ import {
   Position,
   ReactFlow,
 } from '@xyflow/react';
-import type { Connection, Edge, EdgeChange, Node, NodeChange, NodeProps, ReactFlowInstance } from '@xyflow/react';
+import type {
+  Connection,
+  Edge,
+  EdgeChange,
+  NodeChange,
+  NodeProps,
+  ReactFlowInstance,
+} from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import './App.css';
 import * as math from 'mathjs';
 import * as THREE from 'three';
 import { toPng, toSvg } from 'html-to-image';
-import { Activity, Calculator, Download, FolderOpen, Moon, RotateCcw, Save, Sigma, Sliders, Sun, Upload, X } from 'lucide-react';
+import {
+  Activity, Calculator, Download, FolderOpen, Languages, Menu, MessageCircle, Moon, Pencil, Plus,
+  RotateCcw, Save, Sigma, Sliders, Sun, Trash2, Upload, X,
+} from 'lucide-react';
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-
-type Point = { x: number; y: number };
-type VariableValues = { symbol: string; value: number };
-type VariableChange = (id: string, values: Partial<VariableValues>) => void;
-type EquationChange = (id: string, expression: string) => void;
-
- type VariableNodeData = VariableValues & {
-  nodeKind: 'variable';
-  number: number;
-  onChange: VariableChange;
-};
-
-type EquationNodeData = {
-  nodeKind: 'equation';
-  number: number;
-  expression: string;
-  variables: Record<string, number>;
-  connected: boolean;
-  onChange: EquationChange;
-  onFocus: (id: string) => void;
-  onBlur: (id: string) => void;
-};
-
-type GraphNodeData = {
-  nodeKind: 'graph';
-  number: number;
-  points: Point[];
-  connected: boolean;
-};
-
-type VariableNode = Node<VariableNodeData, 'variable'>;
-type EquationNode = Node<EquationNodeData, 'equation'>;
-type GraphNode = Node<GraphNodeData, 'graph'>;
-type AppNode = VariableNode | EquationNode | GraphNode;
-
-type DiagramFile = {
-  nodes: AppNode[];
-  edges: Edge[];
-};
-
-function Surface3D({ expression, variables, variableControls, onVariableChange, theme }: {
-  expression: string;
-  variables: Record<string, number>;
-  variableControls: Array<{ id: string; symbol: string; value: number }>;
-  onVariableChange: VariableChange;
-  theme: 'dark' | 'light';
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(theme === 'dark' ? '#0d0d0f' : '#f8fafc');
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(9, 8, 10);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    renderer.shadowMap.enabled = true;
-
-    const light = new THREE.DirectionalLight('#ffffff', 2.2);
-    light.position.set(4, 7, 5);
-    scene.add(light, new THREE.AmbientLight('#8fa8c7', 1.2));
-
-    const segments = 36;
-    const geometry = new THREE.PlaneGeometry(10, 10, segments, segments);
-    const positions = geometry.attributes.position;
-    const colors: number[] = [];
-    const values: number[] = [];
-    const source = expression.trim() || '0';
-
-    for (let index = 0; index < positions.count; index += 1) {
-      const x = positions.getX(index);
-      const y = positions.getY(index);
-      let z = 0;
-      try {
-        const result = math.evaluate(source, { ...variables, x, y });
-        z = Number.isFinite(result) ? Number(result) : 0;
-      } catch {
-        z = 0;
-      }
-      z = Math.max(-4, Math.min(4, z / 3));
-      positions.setZ(index, z);
-      values.push(z);
-    }
-
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    values.forEach((value) => {
-      const color = new THREE.Color().setHSL(0.58 - ((value - min) / Math.max(max - min, 0.01)) * 0.52, 0.72, 0.55);
-      colors.push(color.r, color.g, color.b);
-    });
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    geometry.computeVertexNormals();
-
-    const surface = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72, metalness: 0.05 }));
-    surface.rotation.x = -Math.PI / 2;
-    scene.add(surface);
-    const grid = new THREE.GridHelper(10, 20, theme === 'dark' ? '#34363b' : '#94a3b8', theme === 'dark' ? '#202025' : '#cbd5e1');
-    grid.position.y = -1.5;
-    scene.add(grid);
-
-    let frame = 0;
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      surface.rotation.z += 0.0015;
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    const resize = () => {
-      camera.aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
-      camera.updateProjectionMatrix();
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    };
-    window.addEventListener('resize', resize);
-    resize();
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
-      geometry.dispose();
-      surface.material.dispose();
-      renderer.dispose();
-    };
-  }, [expression, variables, theme]);
-
-  return (
-    <div className="surface-3d">
-      <canvas ref={canvasRef} />
-      <div className="surface-3d-label">SUPERFICIE 3D · {expression || '0'}</div>
-      <div className="surface-equation-card">
-        <span>FUNCIÓN 3D</span>
-        <strong>f(x, y) = {expression || '0'}</strong>
-        <em>= {formatExpression(expression || '0', variables)}</em>
-      </div>
-      {variableControls.length > 0 && (
-        <div className="surface-variable-controls">
-          <span>VARIABLES</span>
-          {variableControls.map((variable) => (
-            <label key={variable.id}>
-              <b>{variable.symbol || '?'}</b>
-              <input className="nodrag nowheel" type="range" min="-10" max="10" step="0.5" value={variable.value} onChange={(event) => onVariableChange(variable.id, { value: Number(event.target.value) })} />
-            </label>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
+import { useTranslation } from 'react-i18next';
+import i18n, { LANGUAGES, normalizeLanguage } from './i18n';
+import type { LanguageCode } from './i18n';
+import {
+  DEFAULT_DIAGRAM_ID,
+  createDiagram,
+  deleteDiagramRecord,
+  getPreference,
+  listDiagrams,
+  migrateLegacy,
+  saveDiagramRecord,
+  setPreference,
+} from './data/db';
+import type {
+  AppNode,
+  DiagramFile,
+  DiagramRecord,
+  EquationChange,
+  EquationNode,
+  GraphNode,
+  Theme,
+  VariableChange,
+  VariableNode,
+} from './types';
+import ChatPanel from './components/ChatPanel';
 
 const STORAGE_KEY = 'mathcanvas-diagram-v1';
 
@@ -206,22 +87,161 @@ const symbolKeys = [
   { label: '∂', value: 'derivative(' }, { label: '(', value: '(' }, { label: ')', value: ')' },
 ];
 
-function formatExpression(expression: string, variables: Record<string, number>) {
-  const formatValue = (value: number) => Number.isInteger(value) ? String(value) : String(value).replace('.', ',');
+function formatExpression(expression: string, variables: Record<string, number>, lang: string) {
+  const formatter = new Intl.NumberFormat(lang, { maximumFractionDigits: 6 });
   return Object.entries(variables).reduce(
-    (result, [symbol, value]) => result.replace(new RegExp(`\\b${symbol}\\b`, 'g'), formatValue(value)),
-    expression
+    (result, [symbol, value]) => result.replace(new RegExp(`\\b${symbol}\\b`, 'g'), formatter.format(value)),
+    expression,
+  );
+}
+
+function Surface3D({ expression, variables, variableControls, onVariableChange, theme }: {
+  expression: string;
+  variables: Record<string, number>;
+  variableControls: Array<{ id: string; symbol: string; value: number }>;
+  onVariableChange: VariableChange;
+  theme: Theme;
+}) {
+  const { t } = useTranslation();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(theme === 'dark' ? '#0d0d0f' : '#f8fafc');
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(9, 8, 10);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+    const light = new THREE.DirectionalLight('#ffffff', 2.2);
+    light.position.set(4, 7, 5);
+    scene.add(light, new THREE.AmbientLight('#8fa8c7', 1.2));
+
+    const segments = canvas.clientWidth < 600 ? 20 : 36;
+    const geometry = new THREE.PlaneGeometry(10, 10, segments, segments);
+    const positions = geometry.attributes.position;
+    const colors: number[] = [];
+    const values: number[] = [];
+    const source = expression.trim() || '0';
+
+    for (let index = 0; index < positions.count; index += 1) {
+      const x = positions.getX(index);
+      const y = positions.getY(index);
+      let z: number;
+      try {
+        const result = math.evaluate(source, { ...variables, x, y });
+        z = Number.isFinite(result) ? Number(result) : 0;
+      } catch {
+        z = 0;
+      }
+      z = Math.max(-4, Math.min(4, z / 3));
+      positions.setZ(index, z);
+      values.push(z);
+    }
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    values.forEach((value) => {
+      const color = new THREE.Color().setHSL(0.58 - ((value - min) / Math.max(max - min, 0.01)) * 0.52, 0.72, 0.55);
+      colors.push(color.r, color.g, color.b);
+    });
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.computeVertexNormals();
+
+    const surface = new THREE.Mesh(
+      geometry,
+      new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72, metalness: 0.05 }),
+    );
+    surface.rotation.x = -Math.PI / 2;
+    scene.add(surface);
+    const grid = new THREE.GridHelper(
+      10, 20,
+      theme === 'dark' ? '#34363b' : '#94a3b8',
+      theme === 'dark' ? '#202025' : '#cbd5e1',
+    );
+    grid.position.y = -1.5;
+    scene.add(grid);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+    const render = () => renderer.render(scene, camera);
+    const animate = () => {
+      frame = requestAnimationFrame(animate);
+      surface.rotation.z += 0.0015;
+      render();
+    };
+    if (reducedMotion) render();
+    else animate();
+
+    const resize = () => {
+      const width = canvas.clientWidth;
+      const height = Math.max(canvas.clientHeight, 1);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+      render();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      geometry.dispose();
+      surface.material.dispose();
+      renderer.dispose();
+    };
+  }, [expression, variables, theme]);
+
+  return (
+    <div className="surface-3d">
+      <canvas ref={canvasRef} />
+      <div className="surface-3d-label">{t('node.surface3d')} · {expression || '0'}</div>
+      <div className="surface-equation-card">
+        <span>{t('node.function3d')}</span>
+        <strong>f(x, y) = {expression || '0'}</strong>
+        <em>= {formatExpression(expression || '0', variables, i18n.language)}</em>
+      </div>
+      {variableControls.length > 0 && (
+        <div className="surface-variable-controls">
+          <span>{t('node.variables')}</span>
+          {variableControls.map((variable) => (
+            <label key={variable.id}>
+              <b>{variable.symbol || '?'}</b>
+              <input
+                className="nodrag nowheel"
+                type="range"
+                min="-10"
+                max="10"
+                step="0.5"
+                value={variable.value}
+                onChange={(event) => onVariableChange(variable.id, { value: Number(event.target.value) })}
+                aria-label={`${variable.symbol}: ${variable.value}`}
+              />
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
 const VariableNodeComponent = memo(function VariableNodeComponent({ id, data }: NodeProps<VariableNode>) {
+  const { t } = useTranslation();
   const stopInteraction = (event: React.SyntheticEvent) => event.stopPropagation();
 
   return (
     <div className="node-panel parameter-panel">
       <Handle type="source" position={Position.Right} id="variable-output" />
-      <div className="node-heading"><Sliders size={13} /><strong className="node-title">Variable Dinámica</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
-      <label htmlFor={`${id}-symbol`}>Nombre de variable:</label>
+      <div className="node-heading"><Sliders size={13} /><strong className="node-title">{t('node.variable')}</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
+      <label htmlFor={`${id}-symbol`}>{t('label.variableName')}:</label>
       <input
         id={`${id}-symbol`}
         className="nodrag nowheel symbol-input"
@@ -231,7 +251,7 @@ const VariableNodeComponent = memo(function VariableNodeComponent({ id, data }: 
         onPointerDown={stopInteraction}
         onChange={(event) => data.onChange(id, { symbol: event.target.value.replace(/[^a-zA-Z_]/g, '') })}
       />
-      <label htmlFor={`${id}-value`}>Valor:</label>
+      <label htmlFor={`${id}-value`}>{t('label.value')}:</label>
       <div className="value-control nodrag nowheel" onPointerDown={stopInteraction} onWheel={stopInteraction}>
         <input
           id={`${id}-value`}
@@ -251,6 +271,7 @@ const VariableNodeComponent = memo(function VariableNodeComponent({ id, data }: 
           value={data.value}
           onPointerDown={stopInteraction}
           onChange={(event) => data.onChange(id, { value: Number(event.target.value) })}
+          aria-label={`${t('label.value')} ${data.symbol}`}
         />
       </div>
     </div>
@@ -258,18 +279,19 @@ const VariableNodeComponent = memo(function VariableNodeComponent({ id, data }: 
 });
 
 const EquationNodeComponent = memo(function EquationNodeComponent({ id, data }: NodeProps<EquationNode>) {
+  const { t, i18n } = useTranslation();
   const stopInteraction = (event: React.SyntheticEvent) => event.stopPropagation();
 
   return (
     <div className="node-panel equation-panel">
       <Handle type="target" position={Position.Left} id="equation-input" />
       <Handle type="source" position={Position.Right} id="equation-output" />
-      <div className="node-heading"><Sigma size={13} /><strong className="node-title">Función Evaluada</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
+      <div className="node-heading"><Sigma size={13} /><strong className="node-title">{t('node.equation')}</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
       <input
         className="nodrag nowheel expression-input"
         type="text"
         value={data.expression}
-        aria-label="Expresión matemática"
+        aria-label={t('label.expression')}
         onPointerDown={stopInteraction}
         onWheel={stopInteraction}
         onKeyDown={stopInteraction}
@@ -277,10 +299,10 @@ const EquationNodeComponent = memo(function EquationNodeComponent({ id, data }: 
         onBlur={() => data.onBlur(id)}
         onChange={(event) => data.onChange(id, event.target.value)}
       />
-      <div className="equation-value">
-        {data.connected ? `f(x) = ${formatExpression(data.expression, data.variables)}` : 'f(x) = 0'}
+      <div className="equation-value" role="status">
+        {data.connected ? `f(x) = ${formatExpression(data.expression, data.variables, i18n.language)}` : 'f(x) = 0'}
       </div>
-      {!data.connected && <div className="node-status">Conecta una Variable</div>}
+      {!data.connected && <div className="node-status">{t('node.connectVariable')}</div>}
     </div>
   );
 });
@@ -292,6 +314,7 @@ function ExpressionKeyboard({ disabled, variableKeys, onInsert, onDelete, onClea
   onDelete: () => void;
   onClear: () => void;
 }) {
+  const { t } = useTranslation();
   const keys = [...variableKeys.map((symbol) => ({ label: symbol, value: symbol })), ...expressionKeys, ...functionKeys, ...symbolKeys]
     .filter((key, index, allKeys) => allKeys.findIndex((candidate) => candidate.value === key.value) === index);
 
@@ -300,38 +323,42 @@ function ExpressionKeyboard({ disabled, variableKeys, onInsert, onDelete, onClea
       {keys.map((key) => (
         <button key={key.value} type="button" className="math-key" disabled={disabled} onClick={() => onInsert(key.value)}>{key.label}</button>
       ))}
-      <button type="button" className="math-key math-key-action" disabled={disabled} onClick={onDelete}>Borrar</button>
-      <button type="button" className="math-key math-key-action" disabled={disabled} onClick={onClear}>Limpiar</button>
+      <button type="button" className="math-key math-key-action" disabled={disabled} onClick={onDelete}>{t('keyboard.delete')}</button>
+      <button type="button" className="math-key math-key-action" disabled={disabled} onClick={onClear}>{t('keyboard.clear')}</button>
     </div>
   );
 }
 
 const GraphNodeComponent = memo(function GraphNodeComponent({ data }: NodeProps<GraphNode>) {
+  const { t } = useTranslation();
+  const axisColor = data.theme === 'dark' ? '#94a3b8' : '#64748b';
+
   return (
     <div className="node-panel chart-panel">
       <Handle type="target" position={Position.Left} id="graph-input" />
-      <div className="node-heading"><Activity size={13} /><strong className="chart-title">Visor Gráfico 2D</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
+      <div className="node-heading"><Activity size={13} /><strong className="chart-title">{t('node.chartTitle')}</strong><span className="node-number">#{String(data.number).padStart(2, '0')}</span></div>
       <div className="chart-area">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data.points} margin={{ top: 5, right: 10, left: -25, bottom: 5 }}>
-            <XAxis dataKey="x" stroke="#64748b" fontSize={9} />
-            <YAxis stroke="#64748b" fontSize={9} />
+          <LineChart data={data.points} margin={{ top: 5, right: 10, left: -25, bottom: 5 }} accessibilityLayer>
+            <XAxis dataKey="x" stroke={axisColor} fontSize={9} />
+            <YAxis stroke={axisColor} fontSize={9} />
             <Tooltip />
             <Line type="monotone" dataKey="y" stroke="#10b981" strokeWidth={2} dot={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
-      {!data.connected && <div className="node-status">Conecta una Ecuación</div>}
+      {!data.connected && <div className="node-status">{t('node.connectEquation')}</div>}
     </div>
   );
 });
+
 const nodeTypes = {
   variable: VariableNodeComponent,
   equation: EquationNodeComponent,
   graph: GraphNodeComponent,
 };
 
-function evaluatePoints(expression: string, variables: Record<string, number>, enabled: boolean): Point[] {
+function evaluatePoints(expression: string, variables: Record<string, number>, enabled: boolean): { x: number; y: number }[] {
   const scope = enabled ? variables : {};
 
   try {
@@ -344,7 +371,7 @@ function evaluatePoints(expression: string, variables: Record<string, number>, e
   }
 }
 
-function pointsEqual(first: Point[], second: Point[]) {
+function pointsEqual(first: { x: number; y: number }[], second: { x: number; y: number }[]) {
   return first.length === second.length && first.every((point, index) => point.y === second[index].y);
 }
 
@@ -394,36 +421,46 @@ function downloadDataUrl(dataUrl: string, filename: string) {
 }
 
 export default function App() {
+  const { t } = useTranslation();
   const [nodes, setNodes] = useState<AppNode[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const [activeEquationId, setActiveEquationId] = useState<string | null>(null);
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+  const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = window.localStorage.getItem('mathcanvas-theme');
     return savedTheme === 'light' ? 'light' : 'dark';
   });
+  const [language, setLanguage] = useState<LanguageCode>(() => normalizeLanguage(
+    window.localStorage.getItem('mathz-language') ?? navigator.language,
+  ));
   const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const [diagramId, setDiagramId] = useState(DEFAULT_DIAGRAM_ID);
+  const [diagramName, setDiagramName] = useState('Mi diagrama');
+  const [diagrams, setDiagrams] = useState<DiagramRecord[]>([]);
+  const [saveState, setSaveState] = useState<'saved' | 'saving' | 'offline'>('saved');
+  const [chatOpen, setChatOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const reactFlowRef = useRef<ReactFlowInstance<AppNode, Edge> | null>(null);
   const pointerPositionRef = useRef({ x: 260, y: 160 });
+  const initialThemeRef = useRef(theme);
 
   const updateVariable = useCallback<VariableChange>((id, values) => {
     setNodes((currentNodes) => {
       if (values.symbol !== undefined) {
         const symbol = values.symbol.trim();
         if (symbol && currentNodes.some((node) => node.id !== id && node.data.nodeKind === 'variable' && node.data.symbol.toLowerCase() === symbol.toLowerCase())) {
-          window.alert(`La variable "${symbol}" ya está en uso.`);
+          window.alert(i18n.t('message.duplicateVariable', { symbol }));
           return currentNodes;
         }
       }
 
       return currentNodes.map((node) => {
-      if (node.id !== id || node.data.nodeKind !== 'variable') {
-        return node;
-      }
-
-      return { ...node, data: { ...node.data, ...values } } as VariableNode;
+        if (node.id !== id || node.data.nodeKind !== 'variable') {
+          return node;
+        }
+        return { ...node, data: { ...node.data, ...values } } as VariableNode;
       });
     });
   }, []);
@@ -433,7 +470,6 @@ export default function App() {
       if (node.id !== id || node.data.nodeKind !== 'equation') {
         return node;
       }
-
       return { ...node, data: { ...node.data, expression } } as EquationNode;
     }));
   }, []);
@@ -448,23 +484,18 @@ export default function App() {
   }, []);
 
   const updateActiveExpression = useCallback((change: (expression: string) => string) => {
-    if (!activeEquationId) {
-      return;
-    }
+    if (!activeEquationId) return;
 
     setNodes((currentNodes) => currentNodes.map((node) => {
       if (node.id !== activeEquationId || node.data.nodeKind !== 'equation') {
         return node;
       }
-
       return { ...node, data: { ...node.data, expression: change(node.data.expression) } } as EquationNode;
     }));
   }, [activeEquationId]);
 
   const hydrateNodes = useCallback((savedNodes: unknown): AppNode[] => {
-    if (!Array.isArray(savedNodes)) {
-      return [];
-    }
+    if (!Array.isArray(savedNodes)) return [];
 
     return savedNodes.flatMap<AppNode>((savedNode): AppNode[] => {
       if (!savedNode || typeof savedNode !== 'object' || !('id' in savedNode) || !('position' in savedNode) || !('data' in savedNode)) {
@@ -473,7 +504,7 @@ export default function App() {
 
       const node = savedNode as AppNode;
       if (node.data.nodeKind === 'variable') {
-        const legacyData = node.data as VariableNodeData & { mValue?: number };
+        const legacyData = node.data as VariableNode['data'] & { mValue?: number };
         return [{ ...node, type: 'variable', data: { nodeKind: 'variable', number: Number(node.data.number) || 1, symbol: legacyData.symbol || 'a', value: Number(legacyData.value ?? legacyData.mValue) || 0, onChange: updateVariable } } as VariableNode];
       }
 
@@ -482,7 +513,7 @@ export default function App() {
       }
 
       if (node.data.nodeKind === 'graph') {
-        return [{ ...node, type: 'graph', data: { nodeKind: 'graph', number: Number(node.data.number) || 1, points: evaluatePoints('0', {}, false), connected: false } } as GraphNode];
+        return [{ ...node, type: 'graph', data: { nodeKind: 'graph', number: Number(node.data.number) || 1, points: evaluatePoints('0', {}, false), connected: false, theme: 'dark' } } as GraphNode];
       }
 
       return [];
@@ -490,41 +521,94 @@ export default function App() {
   }, [blurEquation, focusEquation, updateEquation, updateVariable]);
 
   const loadDiagram = useCallback((rawValue: string | null) => {
-    if (!rawValue) {
-      return;
-    }
-
+    if (!rawValue) return;
     try {
       const saved = JSON.parse(rawValue) as DiagramFile;
       setNodes(hydrateNodes(saved.nodes));
       setEdges(Array.isArray(saved.edges) ? saved.edges : []);
     } catch {
-      window.alert('No se pudo cargar el archivo de configuración.');
+      window.alert(t('message.loadError'));
     }
+  }, [hydrateNodes, t]);
+
+  const refreshDiagrams = useCallback(async () => {
+    setDiagrams(await listDiagrams());
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    void (async () => {
+      await migrateLegacy(window.localStorage.getItem(STORAGE_KEY), initialThemeRef.current);
+
+      const savedTheme = await getPreference<Theme | null>('theme', null);
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        if (active) setTheme(savedTheme);
+        window.localStorage.setItem('mathcanvas-theme', savedTheme);
+      }
+
+      const savedLanguage = await getPreference<LanguageCode | null>('language', null);
+      const detected = normalizeLanguage(savedLanguage ?? window.localStorage.getItem('mathz-language') ?? navigator.language);
+      if (active) setLanguage(detected);
+      await i18n.changeLanguage(detected);
+      document.documentElement.lang = detected;
+
+      const savedDiagrams = await listDiagrams();
+      if (!active) return;
+      setDiagrams(savedDiagrams);
+
+      const target = savedDiagrams.find((item) => item.id === DEFAULT_DIAGRAM_ID) ?? savedDiagrams[0];
+      if (target) {
+        setDiagramId(target.id);
+        setDiagramName(target.name);
+        setNodes(hydrateNodes(target.nodes));
+        setEdges(Array.isArray(target.edges) ? target.edges : []);
+      }
+      setIsHydrated(true);
+    })();
+
+    return () => { active = false; };
   }, [hydrateNodes]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      loadDiagram(window.localStorage.getItem(STORAGE_KEY));
-      setIsHydrated(true);
-    }, 0);
+    if (!isHydrated) return;
+    document.documentElement.lang = language;
+    void i18n.changeLanguage(language);
+    void setPreference('language', language);
+    window.localStorage.setItem('mathz-language', language);
+  }, [isHydrated, language]);
 
-    return () => window.clearTimeout(timer);
-  }, [loadDiagram]);
+  const persistDiagram = useCallback(async (record: DiagramRecord) => {
+    setSaveState('saving');
+    try {
+      await saveDiagramRecord(record);
+      setSaveState('saved');
+      await refreshDiagrams();
+    } catch {
+      setSaveState('offline');
+    }
+  }, [refreshDiagrams]);
 
   useEffect(() => {
-    if (isHydrated) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes: serializeNodes(nodes), edges }));
-    }
-  }, [nodes, edges, isHydrated]);
+    if (!isHydrated) return;
+    const timer = window.setTimeout(() => {
+      void persistDiagram({
+        id: diagramId,
+        name: diagramName,
+        nodes: serializeNodes(nodes),
+        edges,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [diagramId, diagramName, edges, isHydrated, nodes, persistDiagram]);
 
   const isValidConnection = useCallback((connection: Connection | Edge) => {
     const source = nodes.find((node) => node.id === connection.source);
     const target = nodes.find((node) => node.id === connection.target);
 
-    if (!source || !target) {
-      return false;
-    }
+    if (!source || !target) return false;
 
     return (
       source.data.nodeKind === 'variable'
@@ -581,32 +665,46 @@ export default function App() {
       const number = nodeNumbers[nodeKind];
 
       if (node.data.nodeKind === 'variable') {
-        return node.data.number === number ? node : { ...node, data: { ...node.data, number } } as VariableNode;
+        const ariaLabel = t('a11y.nodeVariable', { symbol: node.data.symbol, value: node.data.value });
+        return node.data.number === number && node.ariaLabel === ariaLabel
+          ? node
+          : { ...node, ariaLabel, data: { ...node.data, number } } as VariableNode;
       }
 
       if (node.data.nodeKind === 'equation') {
         const nextData = { ...node.data, number, ...(equationValues.get(node.id) as object) };
+        const ariaLabel = t('a11y.nodeEquation', { number, expression: nextData.expression || '0' });
         const sameEquation = node.data.number === nextData.number
           && node.data.expression === nextData.expression
           && node.data.connected === nextData.connected
+          && node.ariaLabel === ariaLabel
           && JSON.stringify(node.data.variables) === JSON.stringify(nextData.variables);
-        return sameEquation ? node : { ...node, data: nextData } as EquationNode;
+        return sameEquation ? node : { ...node, ariaLabel, data: nextData } as EquationNode;
       }
 
       if (node.data.nodeKind === 'graph') {
         const input = edges.find((edge) => edge.target === node.id && equations.has(edge.source));
         const values = input ? equationValues.get(input.source) : undefined;
         const connected = Boolean(values?.connected);
-        const nextData = { ...node.data, number, connected, points: evaluatePoints(values?.expression ?? '0', values?.variables ?? {}, connected) };
+        const nextData = {
+          ...node.data,
+          number,
+          theme,
+          connected,
+          points: evaluatePoints(values?.expression ?? '0', values?.variables ?? {}, connected),
+        };
+        const ariaLabel = t('a11y.nodeGraph', { number });
         const sameGraph = node.data.number === nextData.number
+          && node.data.theme === nextData.theme
           && node.data.connected === nextData.connected
+          && node.ariaLabel === ariaLabel
           && pointsEqual(node.data.points, nextData.points);
-        return sameGraph ? node : { ...node, data: nextData } as GraphNode;
+        return sameGraph ? node : { ...node, ariaLabel, data: nextData } as GraphNode;
       }
 
       return node;
     });
-  }, [nodes, edges]);
+  }, [edges, nodes, t, theme]);
 
   const nextId = () => `node_${Date.now()}_${nodes.length}`;
 
@@ -622,11 +720,27 @@ export default function App() {
 
   const addGraphNode = () => setNodes((currentNodes) => [...currentNodes, {
     id: nextId(), type: 'graph', position: { x: pointerPositionRef.current.x + 60, y: pointerPositionRef.current.y + 60 },
-    data: { nodeKind: 'graph', number: currentNodes.filter((node) => node.data.nodeKind === 'graph').length + 1, points: evaluatePoints('0', {}, false), connected: false },
+    data: { nodeKind: 'graph', number: currentNodes.filter((node) => node.data.nodeKind === 'graph').length + 1, points: evaluatePoints('0', {}, false), connected: false, theme },
   } as GraphNode]);
 
   const saveDiagram = () => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ nodes: serializeNodes(nodes), edges }));
+    void persistDiagram({
+      id: diagramId,
+      name: diagramName,
+      nodes: serializeNodes(nodes),
+      edges,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  };
+
+  const loadDiagramFromDb = (record: DiagramRecord) => {
+    setDiagramId(record.id);
+    setDiagramName(record.name);
+    setNodes(hydrateNodes(record.nodes));
+    setEdges(Array.isArray(record.edges) ? record.edges : []);
+    setActiveEquationId(null);
+    setSidebarOpen(false);
   };
 
   const resetDiagram = () => {
@@ -634,6 +748,48 @@ export default function App() {
     setEdges([]);
     setActiveEquationId(null);
     window.localStorage.removeItem(STORAGE_KEY);
+    void persistDiagram({
+      id: diagramId,
+      name: diagramName,
+      nodes: [],
+      edges: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  };
+
+  const handleNewDiagram = async () => {
+    const record = await createDiagram(t('label.newDiagramName', { count: diagrams.length + 1 }));
+    await refreshDiagrams();
+    loadDiagramFromDb(record);
+  };
+
+  const handleRenameDiagram = async () => {
+    const nextName = window.prompt(t('message.renamePrompt'), diagramName)?.trim();
+    if (!nextName) return;
+    setDiagramName(nextName);
+    await persistDiagram({
+      id: diagramId,
+      name: nextName,
+      nodes: serializeNodes(nodes),
+      edges,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  };
+
+  const handleDeleteDiagram = async () => {
+    if (!window.confirm(t('message.deleteConfirm'))) return;
+    await deleteDiagramRecord(diagramId);
+    const remaining = await listDiagrams();
+    await refreshDiagrams();
+    if (remaining.length > 0) {
+      loadDiagramFromDb(remaining[0]);
+    } else {
+      const record = await createDiagram(t('label.defaultDiagram'));
+      await refreshDiagrams();
+      loadDiagramFromDb(record);
+    }
   };
 
   const exportConfig = () => downloadFile(JSON.stringify({ nodes: serializeNodes(nodes), edges }, null, 2), 'mathcanvas-config.json', 'application/json');
@@ -647,9 +803,7 @@ export default function App() {
   };
 
   const exportImage = async (format: 'png' | 'svg') => {
-    if (!canvasRef.current) {
-      return;
-    }
+    if (!canvasRef.current) return;
 
     try {
       const backgroundColor = theme === 'dark' ? '#0f172a' : '#f8fafc';
@@ -658,13 +812,14 @@ export default function App() {
         : await toSvg(canvasRef.current, { backgroundColor, cacheBust: true });
       downloadDataUrl(dataUrl, `mathcanvas-diagram.${format}`);
     } catch {
-      window.alert('No se pudo exportar la imagen. Intenta de nuevo con el canvas visible.');
+      window.alert(t('message.exportError'));
     }
   };
 
-  const changeTheme = (nextTheme: 'dark' | 'light') => {
+  const changeTheme = (nextTheme: Theme) => {
     setTheme(nextTheme);
     window.localStorage.setItem('mathcanvas-theme', nextTheme);
+    void setPreference('theme', nextTheme);
   };
 
   const activeEquation = nodes.find((node): node is EquationNode => node.id === activeEquationId && node.data.nodeKind === 'equation');
@@ -677,51 +832,107 @@ export default function App() {
     .filter((node): node is VariableNode => node.data.nodeKind === 'variable')
     .filter((node) => equation3D ? Object.prototype.hasOwnProperty.call(equation3D.data.variables, node.data.symbol) : true)
     .map((node) => ({ id: node.id, symbol: node.data.symbol, value: node.data.value }));
+
   const insertIntoActiveEquation = (token: string) => updateActiveExpression((expression) => `${expression}${token}`);
   const deleteFromActiveEquation = () => updateActiveExpression((expression) => expression.slice(0, -1));
   const clearActiveEquation = () => updateActiveExpression(() => '');
 
+  const getChatSnapshot = useCallback((): DiagramFile => ({ nodes: serializeNodes(nodes), edges }), [nodes, edges]);
+
   return (
     <div className={`app-shell theme-${theme}`}>
-      <aside className="sidebar">
+      <a className="skip-link" href="#model-canvas">{t('a11y.skip')}</a>
+
+      <button
+        type="button"
+        className="mobile-menu-button"
+        aria-label={sidebarOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
+        aria-expanded={sidebarOpen}
+        onClick={() => setSidebarOpen((open) => !open)}
+      >
+        {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
+      </button>
+
+      <aside className={`sidebar${sidebarOpen ? ' is-open' : ''}`} aria-label={t('a11y.sidebar')}>
         <div className="brand"><span className="brand-mark">ƒ</span><h3>MathZ<span>.studio</span></h3></div>
-        <p>Construye modelos conectando variables, ecuaciones y gráficas.</p>
+        <p>{t('app.tagline')}</p>
         <hr />
-        <button className="tool-button variable-button" onClick={addVariableNode}><Sliders size={16} /> Añadir Variable</button>
-        <button className="tool-button equation-button" onClick={addEquationNode}><Calculator size={16} /> Añadir Ecuación</button>
-        <button className="tool-button graph-button" onClick={addGraphNode}><Activity size={16} /> Añadir Gráfica</button>
-        <div className="sidebar-section">
-          <strong>Diagrama</strong>
-          <button className="action-button" onClick={saveDiagram}><Save size={15} /> Guardar</button>
-          <button className="action-button" onClick={() => loadDiagram(window.localStorage.getItem(STORAGE_KEY))}><FolderOpen size={15} /> Cargar</button>
-          <button className="action-button danger-button" onClick={resetDiagram}><RotateCcw size={15} /> Reiniciar</button>
+
+        <div className="sidebar-section tools-section">
+          <strong>{t('nav.tools')}</strong>
+          <button className="tool-button variable-button" onClick={addVariableNode}><Sliders size={16} /> {t('action.addVariable')}</button>
+          <button className="tool-button equation-button" onClick={addEquationNode}><Calculator size={16} /> {t('action.addEquation')}</button>
+          <button className="tool-button graph-button" onClick={addGraphNode}><Activity size={16} /> {t('action.addGraph')}</button>
         </div>
+
         <div className="sidebar-section">
-          <strong>Exportar</strong>
-          <button className="action-button" onClick={exportConfig}><Download size={15} /> Configuración JSON</button>
-          <button className="action-button" onClick={() => void exportImage('png')}><Download size={15} /> Imagen PNG</button>
-          <button className="action-button" onClick={() => void exportImage('svg')}><Download size={15} /> Imagen SVG</button>
-          <label className="action-button file-button"><Upload size={15} /> Importar JSON<input ref={importInputRef} type="file" accept="application/json,.json" onChange={importConfig} /></label>
-        </div>
-        <details className="help-panel">
-          <summary>Ayuda rápida</summary>
-          <p>Conecta Variable -&gt; Ecuación -&gt; Gráfica. Usa Delete o Backspace para eliminar nodos y cables.</p>
-        </details>
-        <details className="settings-panel">
-          <summary>Ajustes</summary>
-          <span className="settings-label">Modo:</span>
-          <div className="theme-buttons">
-            <button className="theme-button" aria-label="Tema oscuro" onClick={() => changeTheme('dark')}><Moon size={14} /> Oscuro</button>
-            <button className="theme-button" aria-label="Tema claro" onClick={() => changeTheme('light')}><Sun size={14} /> Claro</button>
+          <strong>{t('label.diagrams')}</strong>
+          <select
+            className="diagram-select"
+            value={diagramId}
+            onChange={(event) => {
+              const record = diagrams.find((item) => item.id === event.target.value);
+              if (record) loadDiagramFromDb(record);
+            }}
+            aria-label={t('label.diagrams')}
+          >
+            {diagrams.map((record) => <option key={record.id} value={record.id}>{record.name}</option>)}
+          </select>
+          <div className="diagram-actions">
+            <button className="action-button" onClick={() => void handleNewDiagram()}><Plus size={14} /> {t('action.newDiagram')}</button>
+            <button className="action-button" onClick={() => void handleRenameDiagram()}><Pencil size={14} /> {t('action.renameDiagram')}</button>
+            <button className="action-button danger-button" onClick={() => void handleDeleteDiagram()}><Trash2 size={14} /> {t('action.deleteDiagram')}</button>
           </div>
-          <span className="settings-label">Visor:</span>
+          <span className="save-status" role="status">
+            {t(saveState === 'saving' ? 'status.saving' : saveState === 'offline' ? 'status.offline' : 'status.saved')}
+          </span>
+        </div>
+
+        <div className="sidebar-section">
+          <strong>{t('nav.diagram')}</strong>
+          <button className="action-button" onClick={saveDiagram}><Save size={15} /> {t('action.save')}</button>
+          <button className="action-button" onClick={() => loadDiagram(window.localStorage.getItem(STORAGE_KEY))}><FolderOpen size={15} /> {t('action.load')}</button>
+          <button className="action-button danger-button" onClick={resetDiagram}><RotateCcw size={15} /> {t('action.reset')}</button>
+        </div>
+
+        <div className="sidebar-section">
+          <strong>{t('label.export')}</strong>
+          <button className="action-button" onClick={exportConfig}><Download size={15} /> {t('action.exportConfig')}</button>
+          <button className="action-button" onClick={() => void exportImage('png')}><Download size={15} /> {t('action.exportPng')}</button>
+          <button className="action-button" onClick={() => void exportImage('svg')}><Download size={15} /> {t('action.exportSvg')}</button>
+          <label className="action-button file-button"><Upload size={15} /> {t('action.importJson')}<input ref={importInputRef} type="file" accept="application/json,.json" onChange={(event) => void importConfig(event)} /></label>
+        </div>
+
+        <details className="help-panel">
+          <summary>{t('nav.help')}</summary>
+          <p>{t('help.text')}</p>
+        </details>
+
+        <details className="settings-panel">
+          <summary>{t('nav.settings')}</summary>
+          <span className="settings-label">{t('label.language')}</span>
+          <label className="language-field">
+            <Languages size={14} />
+            <select value={language} onChange={(event) => setLanguage(event.target.value as LanguageCode)} aria-label={t('a11y.language')}>
+              {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+            </select>
+          </label>
+
+          <span className="settings-label">{t('label.theme')}</span>
           <div className="theme-buttons">
-            <button className="theme-button" onClick={() => setViewMode('2d')}>2D</button>
-            <button className="theme-button" onClick={() => setViewMode('3d')}>3D</button>
+            <button className="theme-button" aria-label={t('theme.dark')} onClick={() => changeTheme('dark')}><Moon size={14} /> {t('theme.dark')}</button>
+            <button className="theme-button" aria-label={t('theme.light')} onClick={() => changeTheme('light')}><Sun size={14} /> {t('theme.light')}</button>
+          </div>
+
+          <span className="settings-label">{t('label.viewer')}</span>
+          <div className="theme-buttons">
+            <button className="theme-button" aria-pressed={viewMode === '2d'} onClick={() => setViewMode('2d')}>{t('viewer.2d')}</button>
+            <button className="theme-button" aria-pressed={viewMode === '3d'} onClick={() => setViewMode('3d')}>{t('viewer.3d')}</button>
           </div>
         </details>
       </aside>
-      <main className="canvas-shell" ref={canvasRef}>
+
+      <main className="canvas-shell" ref={canvasRef} id="model-canvas" tabIndex={-1} aria-label={t('a11y.canvas')}>
         {viewMode === '2d' ? <ReactFlow
             nodes={displayNodes}
             edges={edges}
@@ -742,13 +953,20 @@ export default function App() {
             <Background color={theme === 'dark' ? '#30343b' : '#94a3b8'} />
             <Controls />
             <Panel position="bottom-right" className="minimap-wrap"><span>MAPA</span><MiniMap nodeColor="#7c8795" /></Panel>
-        </ReactFlow> : <Surface3D expression={equation3D?.data.expression ?? 'sin(sqrt(x^2 + y^2))'} variables={equation3D?.data.variables ?? {}} variableControls={surfaceVariables} onVariableChange={updateVariable} theme={theme} />}
+        </ReactFlow> : <Surface3D
+            expression={equation3D?.data.expression ?? 'sin(sqrt(x^2 + y^2))'}
+            variables={equation3D?.data.variables ?? {}}
+            variableControls={surfaceVariables}
+            onVariableChange={updateVariable}
+            theme={theme}
+          />}
       </main>
+
       {activeEquation && (
-        <section className="keyboard-dock nodrag nowheel" onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()}>
+        <section className="keyboard-dock nodrag nowheel" onPointerDown={(event) => event.stopPropagation()} onWheel={(event) => event.stopPropagation()} aria-label={t('keyboard.title')}>
           <div className="keyboard-dock-header">
-            <strong>Teclado matemático</strong>
-            <button type="button" className="keyboard-close" aria-label="Cerrar teclado" onClick={() => setActiveEquationId(null)}><X size={16} /></button>
+            <strong>{t('keyboard.title')}</strong>
+            <button type="button" className="keyboard-close" aria-label={t('action.close')} onClick={() => setActiveEquationId(null)}><X size={16} /></button>
           </div>
           <ExpressionKeyboard
             disabled={false}
@@ -759,6 +977,25 @@ export default function App() {
           />
         </section>
       )}
+
+      <button
+        type="button"
+        className="chat-fab"
+        onClick={() => setChatOpen(true)}
+        aria-label={t('action.openChat')}
+        title={t('action.openChat')}
+      >
+        <MessageCircle size={20} />
+      </button>
+
+      <ChatPanel
+        open={chatOpen}
+        onClose={() => setChatOpen(false)}
+        diagramId={diagramId}
+        getSnapshot={getChatSnapshot}
+        lang={language}
+        theme={theme}
+      />
     </div>
   );
 }

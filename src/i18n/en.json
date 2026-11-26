@@ -1,0 +1,134 @@
+{
+  "app": {
+    "title": "MathZ Studio",
+    "tagline": "Build models by connecting variables, equations and charts."
+  },
+  "nav": {
+    "tools": "Tools",
+    "diagram": "Diagram",
+    "export": "Export",
+    "settings": "Settings",
+    "help": "Quick help",
+    "menu": "Open menu"
+  },
+  "action": {
+    "addVariable": "Add Variable",
+    "addEquation": "Add Equation",
+    "addGraph": "Add Chart",
+    "save": "Save",
+    "load": "Load",
+    "reset": "Reset",
+    "newDiagram": "New diagram",
+    "renameDiagram": "Rename",
+    "deleteDiagram": "Delete",
+    "exportConfig": "JSON config",
+    "exportPng": "PNG image",
+    "exportSvg": "SVG image",
+    "importJson": "Import JSON",
+    "close": "Close",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "listen": "Dictate",
+    "stopListening": "Stop dictating",
+    "send": "Send",
+    "clearChat": "Clear conversation",
+    "openChat": "Open AI chat"
+  },
+  "label": {
+    "diagrams": "Saved diagrams",
+    "export": "Export",
+    "mode": "Mode",
+    "viewer": "Viewer",
+    "theme": "Theme",
+    "language": "Language",
+    "voice": "Voice",
+    "name": "Name",
+    "value": "Value",
+    "expression": "Expression",
+    "variableName": "Variable name",
+    "quickHelp": "Quick help",
+    "defaultDiagram": "My diagram",
+    "newDiagramName": "Diagram {{count}}"
+  },
+  "node": {
+    "variable": "Dynamic Variable",
+    "equation": "Evaluated Function",
+    "graph": "2D Chart Viewer",
+    "connectVariable": "Connect a Variable",
+    "connectEquation": "Connect an Equation",
+    "surface3d": "3D SURFACE",
+    "function3d": "3D FUNCTION",
+    "variables": "VARIABLES",
+    "chartTitle": "2D Chart Viewer"
+  },
+  "keyboard": {
+    "title": "Math keyboard",
+    "delete": "Delete",
+    "clear": "Clear",
+    "numbers": "Numbers",
+    "functions": "Functions",
+    "variables": "Variables",
+    "symbols": "Symbols"
+  },
+  "status": {
+    "saved": "Saved",
+    "saving": "Saving…",
+    "offline": "Not saved (offline)",
+    "listening": "Listening…",
+    "reading": "Reading…",
+    "thinking": "Thinking…",
+    "apiReady": "AI services ready",
+    "apiMissing": "Configure API keys on the server"
+  },
+  "help": {
+    "text": "Connect Variable → Equation → Chart. Use Delete or Backspace to remove nodes and edges."
+  },
+  "message": {
+    "duplicateVariable": "The variable \"{{symbol}}\" is already in use.",
+    "loadError": "The configuration file could not be loaded.",
+    "exportError": "The image could not be exported. Try again with the canvas visible.",
+    "renamePrompt": "New diagram name:",
+    "deleteConfirm": "Delete this diagram and its conversation?",
+    "noApiKey": "AI chat is not configured. Add GROQ_API_KEY on the server.",
+    "voiceUnsupported": "Read aloud is not available in this browser.",
+    "sttUnsupported": "Dictation is not available in this browser.",
+    "chatError": "Could not reach the assistant.",
+    "ttsError": "Voice could not be generated. Check the ElevenLabs key."
+  },
+  "chat": {
+    "title": "MathZ Assistant",
+    "subtitle": "Ask me about the app or your diagram",
+    "placeholder": "Type your question…",
+    "you": "You",
+    "assistant": "Assistant",
+    "empty": "Try one of these questions:",
+    "context": "Diagram context",
+    "disclaimer": "The assistant only answers about MathZ Studio.",
+    "suggestion1": "How do I connect a variable to a chart?",
+    "suggestion2": "Why is my chart showing no values?",
+    "suggestion3": "What does 3D mode do?"
+  },
+  "theme": {
+    "dark": "Dark",
+    "light": "Light"
+  },
+  "viewer": {
+    "2d": "2D",
+    "3d": "3D"
+  },
+  "a11y": {
+    "skip": "Skip to canvas",
+    "sidebar": "Tools panel",
+    "chat": "AI chat",
+    "canvas": "Modeling canvas",
+    "language": "Select language",
+    "voice": "Read aloud",
+    "send": "Send message",
+    "closeChat": "Close chat",
+    "openMenu": "Open tools menu",
+    "closeMenu": "Close tools menu",
+    "nodeVariable": "Variable node {{symbol}}, value {{value}}",
+    "nodeEquation": "Equation node {{number}}: {{expression}}",
+    "nodeGraph": "Chart node {{number}}"
+  }
+}
